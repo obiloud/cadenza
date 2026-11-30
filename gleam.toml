@@ -1,0 +1,22 @@
+name = "cadenza"
+version = "0.1.0"
+description = "A type-safe, polymorphic LLM bridge for Gleam. Connect to OpenAI, Anthropic, Ollama, and more with a unified interface."
+authors = ["Bojan Ristic e.tachka@gmail.com>"]
+licence = "Apache-2.0"
+repository = { type = "github", user = "obiloud", repo = "cadenza" }
+
+# Keywords help users find your package on Hex.pm
+links = [
+  { name = "GitHub", href = "https://github.com/obiloud/cadenza", title="cadenza GitHub repo"},
+  { name = "Documentation", href = "https://hexdocs.pm/cadenza", title="cadenza Docs" }
+]
+
+[dependencies]
+gleam_stdlib = ">= 0.34.0"
+gleam_http = ">= 3.6.0"
+gleam_httpc = ">= 2.1.0" # Standard for Erlang/BEAM targets
+gleam_json = ">= 1.0.0"
+gleam_erlang = ">= 0.25.0" # Required for env var loading and process management
+
+[dev-dependencies]
+gleeunit = ">= 1.0.0"

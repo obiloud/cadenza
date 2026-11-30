@@ -1,0 +1,66 @@
+version: '3'
+
+vars:
+  DEFAULT_MODEL: "llama3.1:8b"
+
+tasks:
+  # --- Development Commands ---
+  
+  test:
+    desc: Run all unit and integration tests
+    cmds:
+      # This uses a shell trick to export variables from a .env file 
+      # before running the gleam command, keeping the Gleam code clean.
+      - export $(grep -v '^#' .env | xargs) && gleam test
+
+  check:
+    desc: Run formatter and static analysis
+    cmds:
+      - gleam format --check
+      - gleam check
+
+  # --- Ollama Helpers ---
+
+  ollama:setup:
+    desc: Ensure the test model is downloaded locally
+    cmds:
+      - ollama pull {{.DEFAULT_MODEL}}
+
+  ollama:run:
+    desc: Run the Ollama chat example
+    cmds:
+      - gleam run -m examples/ollama_chat
+
+  ollama:tools:
+    desc: Run the Ollama tools example
+    cmds:
+      - gleam run -m examples/ollama_tools
+
+  # --- Agent Demos ---
+
+  demo:handoff:
+    desc: Run the multi-agent router/specialist demo
+    cmds:
+      - export $(grep -v '^#' .env | xargs) && gleam run -m examples/handoff
+
+  demo:reflection:
+    desc: Run the reflection demo
+    cmds:
+      - export $(grep -v '^#' .env | xargs) && gleam run -m examples/reflection
+  
+  demo:reconcilier:
+    desc: Run the reconcilier loop demo
+    cmds:
+      - export $(grep -v '^#' .env | xargs) && gleam run -m examples/reconcilier_loop
+
+  demo:reflexion:
+    desc: Run the reflexion demo
+    cmds:
+      - export $(grep -v '^#' .env | xargs) && gleam run -m examples/search_auditor
+
+  # --- Maintenance ---
+
+  clean:
+    desc: Remove build artifacts
+    cmds:
+      - rm -rf build

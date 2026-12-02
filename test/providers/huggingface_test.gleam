@@ -14,7 +14,7 @@ pub fn encode_hf_with_options_test() {
     ])
 
   let body =
-    huggingface.encode_body(
+    huggingface.hf_encode_body(
       "meta-llama/Llama-3.3-70B-Instruct",
       [],
       params,

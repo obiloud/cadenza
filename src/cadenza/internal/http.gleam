@@ -60,12 +60,12 @@ fn get_url(model: ChatModel) -> String {
 
 fn get_headers(model: ChatModel) -> List(#(String, String)) {
   case model {
-    Anthropic(_, key, ..) -> anthropic.get_headers(key)
-    Ollama(_, key, ..) -> ollama.get_headers(key)
-    OpenAI(_, key, ..) -> openai.get_headers(key)
-    HuggingFace(_, key, ..) -> huggingface.get_headers(key)
-    Gemini(_, key, ..) -> gemini.get_headers(key)
-    WatsonX(_, key, ..) -> watsonx.get_headers(key)
+    Anthropic(_, key, ..) -> anthropic.anthropic_get_headers(key)
+    Ollama(_, key, ..) -> ollama.ollama_get_headers(key)
+    OpenAI(_, key, ..) -> openai.openai_get_headers(key)
+    HuggingFace(_, key, ..) -> huggingface.hf_get_headers(key)
+    Gemini(_, key, ..) -> gemini.gemini_get_headers(key)
+    WatsonX(_, key, ..) -> watsonx.watsonx_get_headers(key)
   }
 }
 

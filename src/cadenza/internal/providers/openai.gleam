@@ -17,7 +17,7 @@ import gleam/option.{type Option, None, Some}
 pub const default_url = "https://api.openai.com/v1/chat/completions"
 
 /// Standard OpenAI headers using the Bearer token authentication pattern.
-pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
+pub fn openai_get_headers(api_key: Option(String)) -> List(#(String, String)) {
   let base = [#("content-type", "application/json")]
 
   case api_key {
@@ -28,7 +28,7 @@ pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
 
 /// Encodes the standard OpenAI-style request body.
 /// This works for OpenAI, DeepSeek, Together AI, Groq, and xAI.
-pub fn encode_body(
+pub fn openai_encode_body(
   model_name: String,
   messages: List(Message),
   params: Dict(String, ParamValue),
@@ -70,7 +70,7 @@ pub fn encode_body(
 }
 
 // Helper to decode the full message response, looking for tool_calls
-pub fn message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
+pub fn openai_message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
   use choices <- decode.subfield(
     ["choices"],
     decode.list(of: {
@@ -94,7 +94,7 @@ pub fn message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
   )
 }
 
-pub fn finish_reason_decoder() -> Decoder(option.Option(String)) {
+pub fn openai_finish_reason_decoder() -> Decoder(option.Option(String)) {
   decode.optionally_at(
     ["message", "finish_reason"],
     option.None,
@@ -102,7 +102,7 @@ pub fn finish_reason_decoder() -> Decoder(option.Option(String)) {
   )
 }
 
-pub fn usage_decoder() -> Decoder(types.Usage) {
+pub fn openai_usage_decoder() -> Decoder(types.Usage) {
   use prompt_tokens <- decode.subfield(["usage", "prompt_tokens"], decode.int)
   use completion_tokens <- decode.subfield(
     ["usage", "completion_tokens"],

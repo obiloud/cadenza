@@ -42,12 +42,12 @@ pub fn response(model: ChatModel, raw: String) -> Result(ChatResponse, String) {
 
 fn get_message_decoder(model: ChatModel) -> decode.Decoder(Message) {
   case model {
-    Anthropic(_, _, _, tools, ..) -> anthropic.message_decoder(tools)
+    Anthropic(_, _, _, tools, ..) -> anthropic.anthropic_message_decoder(tools)
     Gemini(_, _, _, tools, ..) -> gemini.message_decoder(tools)
-    HuggingFace(_, _, _, tools, ..) -> openai.message_decoder(tools)
-    OpenAI(_, _, _, tools, ..) -> openai.message_decoder(tools)
-    Ollama(_, _, _, tools, ..) -> ollama.message_decoder(tools)
-    WatsonX(_, _, _, tools, ..) -> watsonx.message_decoder(tools)
+    HuggingFace(_, _, _, tools, ..) -> openai.openai_message_decoder(tools)
+    OpenAI(_, _, _, tools, ..) -> openai.openai_message_decoder(tools)
+    Ollama(_, _, _, tools, ..) -> ollama.ollama_message_decoder(tools)
+    WatsonX(_, _, _, tools, ..) -> watsonx.watsonx_message_decoder(tools)
   }
 }
 
@@ -56,15 +56,15 @@ fn get_finish_reason_decoder(
 ) -> decode.Decoder(option.Option(String)) {
   case model {
     Anthropic(..) -> anthropic.finish_reason_decoder()
-    Ollama(..) -> ollama.finish_reason_decoder()
-    _ -> openai.finish_reason_decoder()
+    Ollama(..) -> ollama.ollama_finish_reason_decoder()
+    _ -> openai.openai_finish_reason_decoder()
   }
 }
 
 fn get_usage_decoder(model: ChatModel) -> decode.Decoder(types.Usage) {
   case model {
     Anthropic(..) -> anthropic.usage_decoder()
-    Ollama(..) -> ollama.usage_decoder()
-    _ -> openai.usage_decoder()
+    Ollama(..) -> ollama.ollama_usage_decoder()
+    _ -> openai.openai_usage_decoder()
   }
 }

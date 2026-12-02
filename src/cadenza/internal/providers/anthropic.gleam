@@ -14,7 +14,7 @@ pub const default_url = "https://api.anthropic.com/v1/messages"
 
 /// Generates the mandatory headers for Anthropic's Messages API.
 /// Includes the API key and the required 'anthropic-version'.
-pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
+pub fn anthropic_get_headers(api_key: Option(String)) -> List(#(String, String)) {
   let base = [
     #("content-type", "application/json"),
     #("anthropic-version", "2023-06-01"),
@@ -28,7 +28,7 @@ pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
 
 /// Encodes the Anthropic-specific request body.
 /// Unlike OpenAI, Anthropic separates the system prompt from the message history.
-pub fn encode_body(
+pub fn anthropic_encode_body(
   model_name: String,
   messages: List(Message),
   params: Dict(String, ParamValue),
@@ -36,7 +36,8 @@ pub fn encode_body(
   format: Option(ResponseFormat),
 ) -> json.Json {
   // Extract the system prompt if it exists
-  let #(system_content, chat_history) = extract_system_prompt(messages)
+  let #(system_content, chat_history) =
+    anthropic_extract_system_prompt(messages)
 
   // Build the base fields
   let base_fields = [
@@ -47,7 +48,7 @@ pub fn encode_body(
         _,
         tools: tools,
         args_as_object: False,
-        encoder: encode_tool_call_result,
+        encoder: anthropic_encode_tool_call_result,
       )),
     ),
   ]
@@ -60,14 +61,14 @@ pub fn encode_body(
 
   // Attach tools if provided
   let tools_fields = {
-    let encoded_tools = list.map(tools, encode_tool)
+    let encoded_tools = list.map(tools, anthropic_encode_tool)
     [#("tools", json.preprocessed_array(encoded_tools))]
   }
 
   // Conditionally attach structured output format
   let response_format_fields = case format {
     Some(fmt) -> [
-      #("response_format", encode_response_format(fmt)),
+      #("response_format", anthropic_encode_response_format(fmt)),
     ]
     None -> []
   }
@@ -79,7 +80,7 @@ pub fn encode_body(
   |> json.object()
 }
 
-pub fn encode_tool(tool: Tool) -> json.Json {
+pub fn anthropic_encode_tool(tool: Tool) -> json.Json {
   json.object([
     #("name", json.string(tool.name)),
     #("description", json.string(tool.description)),
@@ -88,7 +89,7 @@ pub fn encode_tool(tool: Tool) -> json.Json {
   ])
 }
 
-pub fn encode_response_format(format: ResponseFormat) -> json.Json {
+pub fn anthropic_encode_response_format(format: ResponseFormat) -> json.Json {
   case format {
     // Anthropic handles plain text by default
     Text -> json.null()
@@ -105,7 +106,7 @@ pub fn encode_response_format(format: ResponseFormat) -> json.Json {
   }
 }
 
-pub fn encode_tool_call_result(message: Message) -> json.Json {
+pub fn anthropic_encode_tool_call_result(message: Message) -> json.Json {
   json.object([
     #("role", json.string("user")),
     #(
@@ -124,7 +125,9 @@ pub fn encode_tool_call_result(message: Message) -> json.Json {
 }
 
 /// The decoder now requires the list of tools to enforce schema validation.
-pub fn tool_call_decoder(available_tools: List(Tool)) -> Decoder(ToolCall) {
+pub fn anthropic_tool_call_decoder(
+  available_tools: List(Tool),
+) -> Decoder(ToolCall) {
   use id <- decode.field("id", decode.string)
   use name <- decode.field("name", decode.string)
 
@@ -141,7 +144,9 @@ pub fn tool_call_decoder(available_tools: List(Tool)) -> Decoder(ToolCall) {
   decode.success(ToolCall(id:, name:, arguments:))
 }
 
-pub fn message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
+pub fn anthropic_message_decoder(
+  available_tools: List(Tool),
+) -> Decoder(Message) {
   use blocks <- decode.field(
     "content",
     decode.list(
@@ -154,7 +159,7 @@ pub fn message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
           decode.success(txt)
         },
         [
-          tool_call_decoder(available_tools)
+          anthropic_tool_call_decoder(available_tools)
           |> decode.map(fn(tc) { #("", option.Some(tc)) }),
         ],
       ),
@@ -201,7 +206,7 @@ pub fn usage_decoder() -> Decoder(types.Usage) {
 
 // --- Internal Helpers ---
 
-fn extract_system_prompt(
+fn anthropic_extract_system_prompt(
   messages: List(Message),
 ) -> #(Option(String), List(Message)) {
   let system_msg = list.find(messages, fn(m) { m.role == System })

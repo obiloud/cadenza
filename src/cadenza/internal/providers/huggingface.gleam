@@ -12,7 +12,7 @@ pub const default_url = "https://router.huggingface.co/v1/chat/completions"
 
 /// Hugging Face Inference API headers. Uses the Bearer token for 
 /// both Pro and Serverless endpoints.
-pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
+pub fn hf_get_headers(api_key: Option(String)) -> List(#(String, String)) {
   let base = [#("content-type", "application/json")]
 
   case api_key {
@@ -25,7 +25,7 @@ pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
 /// 
 /// It maps standard parameters like `temperature` into a `parameters` object 
 /// and extracts HF-specific flags (like `wait_for_model`) into an `options` object.
-pub fn encode_body(
+pub fn hf_encode_body(
   model_name: String,
   messages: List(Message),
   params: Dict(String, ParamValue),
@@ -43,18 +43,18 @@ pub fn encode_body(
         _,
         tools: tools,
         args_as_object: False,
-        encoder: encode_tool_call_result,
+        encoder: hf_encode_tool_call_result,
       )),
     ),
   ]
 
   let tool_fields = case tools {
     [] -> []
-    _ -> [#("tools", json.array(tools, encode_tool))]
+    _ -> [#("tools", json.array(tools, hf_encode_tool))]
   }
 
   let format_fields = case format {
-    Some(f) -> [#("response_format", encode_response_format(f))]
+    Some(f) -> [#("response_format", hf_encode_response_format(f))]
     None -> []
   }
 
@@ -96,7 +96,7 @@ fn extract_hf_options(
 }
 
 /// Encodes a tool result (role: tool) for Hugging Face.
-pub fn encode_tool_call_result(message: Message) -> json.Json {
+pub fn hf_encode_tool_call_result(message: Message) -> json.Json {
   json.object([
     #("role", json.string("tool")),
     #("tool_call_id", json.string(option.unwrap(message.tool_call_id, ""))),
@@ -105,7 +105,7 @@ pub fn encode_tool_call_result(message: Message) -> json.Json {
 }
 
 /// Maps a tool definition to the JSON schema Hugging Face uses for tool discovery.
-pub fn encode_tool(tool: Tool) -> json.Json {
+pub fn hf_encode_tool(tool: Tool) -> json.Json {
   json.object([
     #("type", json.string("function")),
     #(
@@ -120,7 +120,7 @@ pub fn encode_tool(tool: Tool) -> json.Json {
 }
 
 /// Encodes the expected response format (JSON Schema or Object).
-pub fn encode_response_format(format: ResponseFormat) -> json.Json {
+pub fn hf_encode_response_format(format: ResponseFormat) -> json.Json {
   case format {
     Text -> json.object([#("type", json.string("text"))])
     JsonObject -> json.object([#("type", json.string("json_object"))])

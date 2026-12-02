@@ -4,7 +4,7 @@ import gleam/option.{None, Some}
 
 /// A high-intelligence model configured for zero randomness.
 /// Ideal for code generation, auditing, or legal analysis.
-pub fn auditor(api_key: String) -> ChatModel {
+pub fn create_auditor(api_key: String) -> ChatModel {
   let params =
     dict.new()
     |> dict.insert("temperature", PFloat(0.0))
@@ -14,7 +14,7 @@ pub fn auditor(api_key: String) -> ChatModel {
 }
 
 /// A fast, low-cost model for routing or simple classification.
-pub fn router(api_key: String) -> ChatModel {
+pub fn create_classifier(api_key: String) -> ChatModel {
   let params =
     dict.new()
     |> dict.insert("temperature", PFloat(0.3))
@@ -23,7 +23,7 @@ pub fn router(api_key: String) -> ChatModel {
 }
 
 /// A creative model with high 'top_p' for brainstorming and prose.
-pub fn writer(api_key: String) -> ChatModel {
+pub fn create_writer(api_key: String) -> ChatModel {
   let params =
     dict.new()
     |> dict.insert("temperature", PFloat(0.9))

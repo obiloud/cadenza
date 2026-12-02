@@ -3,7 +3,9 @@ import cadenza/internal/shared/encoders.{
   encode_message, encode_response_format, encode_tool, encode_tool_call_result,
   params_to_fields,
 }
-import cadenza/types.{type Message, type ParamValue, type Tool, Assistant, Message}
+import cadenza/types.{
+  type Message, type ParamValue, type Tool, Assistant, Message,
+}
 
 import gleam/dict.{type Dict}
 import gleam/dynamic/decode.{type Decoder}
@@ -15,7 +17,7 @@ import gleam/option.{type Option, None, Some}
 pub const default_url = "http://127.0.0.1:11434/api/chat"
 
 /// Standard OpenAI headers using the Bearer token authentication pattern.
-pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
+pub fn ollama_get_headers(api_key: Option(String)) -> List(#(String, String)) {
   let base = [#("content-type", "application/json")]
 
   case api_key {
@@ -27,7 +29,7 @@ pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
 /// Encodes the Ollama-specific request body.
 /// Ollama expects parameters inside an "options" object and 
 /// uses a "messages" array for chat history.
-pub fn encode_body(
+pub fn ollama_encode_body(
   model_name: String,
   messages: List(Message),
   params: Dict(String, ParamValue),
@@ -70,7 +72,7 @@ pub fn encode_body(
 }
 
 // Helper to decode the full message response, looking for tool_calls
-pub fn message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
+pub fn ollama_message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
   use content <- decode.subfield(
     ["message", "content"],
     decode.optional(decode.string) |> decode.map(fn(o) { option.unwrap(o, "") }),
@@ -90,7 +92,7 @@ pub fn message_decoder(available_tools: List(Tool)) -> Decoder(Message) {
   ))
 }
 
-pub fn finish_reason_decoder() -> Decoder(option.Option(String)) {
+pub fn ollama_finish_reason_decoder() -> Decoder(option.Option(String)) {
   decode.optionally_at(
     ["message", "done_reason"],
     option.None,
@@ -98,7 +100,7 @@ pub fn finish_reason_decoder() -> Decoder(option.Option(String)) {
   )
 }
 
-pub fn usage_decoder() -> Decoder(types.Usage) {
+pub fn ollama_usage_decoder() -> Decoder(types.Usage) {
   use prompt <- decode.subfield(["prompt_eval_count"], decode.int)
   use completion <- decode.subfield(["eval_count"], decode.int)
 

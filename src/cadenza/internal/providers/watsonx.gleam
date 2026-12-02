@@ -15,7 +15,7 @@ pub const default_url = "https://iam.cloud.ibm.com/identity/token"
 
 /// WatsonX headers for IBM Cloud. These typically expect an 
 /// IAM Bearer token.
-pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
+pub fn watsonx_get_headers(api_key: Option(String)) -> List(#(String, String)) {
   let base = [#("content-type", "application/json")]
 
   case api_key {
@@ -27,7 +27,7 @@ pub fn get_headers(api_key: Option(String)) -> List(#(String, String)) {
 /// Encodes the WatsonX-specific request body.
 /// WatsonX often requires a `project_id` and nests parameters 
 /// under a `parameters` field.
-pub fn encode_body(
+pub fn watsonx_encode_body(
   model_name: String,
   messages: List(Message),
   params: Dict(String, ParamValue),
@@ -37,7 +37,7 @@ pub fn encode_body(
   // We start with the core fields required by the WatsonX Chat API
   let base_fields = [
     #("model_id", json.string(model_name)),
-    #("messages", json.array(messages, encode_message(_, tools))),
+    #("messages", json.array(messages, watsonx_encode_message(_, tools))),
   ]
 
   // Extract mandatory IBM context from params (project_id or space_id)
@@ -52,14 +52,14 @@ pub fn encode_body(
 
   // Add tools only if the list is not empty
   let tools_fields = {
-    let encoded_tools = list.map(tools, encode_tool)
+    let encoded_tools = list.map(tools, watsonx_encode_tool)
     [#("tools", json.preprocessed_array(encoded_tools))]
   }
 
   // Encode the response format if requested (e.g., for strict JSON reports)
   let format_fields = case format {
     Some(f) -> {
-      let encoded = encode_response_format(f)
+      let encoded = watsonx_encode_response_format(f)
       [#("response_format", encoded)]
     }
 
@@ -75,7 +75,7 @@ pub fn encode_body(
   |> json.object
 }
 
-pub fn encode_response_format(format: ResponseFormat) -> json.Json {
+pub fn watsonx_encode_response_format(format: ResponseFormat) -> json.Json {
   case format {
     Text -> json.null()
 
@@ -97,7 +97,7 @@ pub fn encode_response_format(format: ResponseFormat) -> json.Json {
   }
 }
 
-pub fn encode_tool(tool: Tool) -> json.Json {
+pub fn watsonx_encode_tool(tool: Tool) -> json.Json {
   json.object([
     #("type", json.string("function")),
     #(
@@ -111,7 +111,7 @@ pub fn encode_tool(tool: Tool) -> json.Json {
   ])
 }
 
-pub fn encode_message(
+pub fn watsonx_encode_message(
   message: Message,
   available_tools: List(Tool),
 ) -> json.Json {
@@ -160,7 +160,9 @@ pub fn encode_message(
   }
 }
 
-pub fn message_decoder(available_tools: List(Tool)) -> decode.Decoder(Message) {
+pub fn watsonx_message_decoder(
+  available_tools: List(Tool),
+) -> decode.Decoder(Message) {
   use content <- decode.field("content", decode.string)
   use tool_calls <- decode.optional_field(
     "tool_calls",

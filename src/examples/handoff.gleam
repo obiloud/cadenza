@@ -11,8 +11,8 @@ pub fn main() {
   let anthropic_key = env.get("ANTHROPIC_API_KEY")
 
   // 2. Initialize our specialized models from the factory
-  let classifier = factory.router(openai_key)
-  let specialist = factory.auditor(anthropic_key)
+  let classifier = factory.create_classifier(openai_key)
+  let specialist = factory.create_auditor(anthropic_key)
 
   let user_input =
     "Can you audit this smart contract for reentrancy vulnerabilities?"

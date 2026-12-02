@@ -11,7 +11,7 @@ import gleam/string
 import gleeunit/should
 
 pub fn anthropic_headers_test() {
-  let headers = anthropic.get_headers(option.Some("secret_key"))
+  let headers = anthropic.anthropic_get_headers(option.Some("secret_key"))
 
   // Assert the custom key is present
   let assert Ok(key) = list.key_find(headers, "x-api-key")
@@ -53,7 +53,7 @@ pub fn encode_anthropic_tool_test() {
     )
 
   // Act: Encode for Anthropic
-  let encoded = anthropic.encode_tool(tool)
+  let encoded = anthropic.anthropic_encode_tool(tool)
 
   // Assert: Verify 'input_schema' is used instead of 'parameters'
   let expected_json =
@@ -83,7 +83,7 @@ pub fn encode_anthropic_forced_tool_choice_test() {
   let format = JsonSchema("MismatchReport", report_schema)
 
   // Act: Encode the response format (which maps to tool_choice)
-  let encoded = anthropic.encode_response_format(format)
+  let encoded = anthropic.anthropic_encode_response_format(format)
 
   // Assert: Verify the forced tool choice structure
   let expected_json = "{\"type\":\"tool\",\"name\":\"MismatchReport\"}"
@@ -130,7 +130,7 @@ pub fn decode_mixed_content_test() {
     }
   "
 
-  let decoder = anthropic.message_decoder([tool])
+  let decoder = anthropic.anthropic_message_decoder([tool])
   let result = json.parse(raw_json, decoder)
 
   // Verify the reasoning and tool call are merged into one Message
@@ -163,7 +163,7 @@ pub fn encode_anthropic_tool_result_test() {
       result_msg,
       tools: [],
       args_as_object: True,
-      encoder: anthropic.encode_tool_call_result,
+      encoder: anthropic.anthropic_encode_tool_call_result,
     )
   let output = json.to_string(encoded)
 

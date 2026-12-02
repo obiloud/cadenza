@@ -17,17 +17,17 @@ import cadenza/internal/providers/watsonx
 pub fn encode(model: ChatModel, messages: List(Message)) -> String {
   case model {
     Anthropic(name, _, params, tools, format) ->
-      anthropic.encode_body(name, messages, params, tools, format)
+      anthropic.anthropic_encode_body(name, messages, params, tools, format)
     Gemini(name, _, params, tools, format) ->
-      gemini.encode_body(name, messages, params, tools, format)
+      gemini.gemini_encode_body(name, messages, params, tools, format)
     HuggingFace(name, _, params, tools, format) ->
-      huggingface.encode_body(name, messages, params, tools, format)
+      huggingface.hf_encode_body(name, messages, params, tools, format)
     Ollama(name, _, params, tools, format) ->
-      ollama.encode_body(name, messages, params, tools, format)
+      ollama.ollama_encode_body(name, messages, params, tools, format)
     OpenAI(name, _, params, tools, format) ->
-      openai.encode_body(name, messages, params, tools, format)
+      openai.openai_encode_body(name, messages, params, tools, format)
     WatsonX(name, _, params, tools, format) ->
-      watsonx.encode_body(name, messages, params, tools, format)
+      watsonx.watsonx_encode_body(name, messages, params, tools, format)
   }
   |> json.to_string
 }

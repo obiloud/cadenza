@@ -17,7 +17,7 @@ pub fn encode_gemini_structured_output_test() {
     ])
 
   let format = JsonSchema("FraudReport", report_schema)
-  let encoded_fields = gemini.encode_response_format(format)
+  let encoded_fields = gemini.gemini_encode_response_format(format)
 
   // Verify Gemini-specific field names
   let assert Ok(mime) = list.key_find(encoded_fields, "response_mime_type")

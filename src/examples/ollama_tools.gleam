@@ -1,6 +1,5 @@
 import cadenza
 import cadenza/providers.{type Tool, ChatResponse, Message, System, Tool, User}
-import cadenza/validator
 import gleam/dict
 
 import gleam/io
@@ -34,8 +33,8 @@ pub fn weather_tool() -> Tool {
     name: "get_current_weather",
     description: "Get the current weather forecast for a given location",
     parameters: schema,
-    validator: validator.make_simple_validator(
-      dict.from_list([#("location", validator.EString)]),
+    validator: cadenza.make_simple_validator(
+      dict.from_list([#("location", cadenza.EString)]),
     ),
   )
 }

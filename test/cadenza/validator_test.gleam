@@ -1,4 +1,4 @@
-import cadenza/validator.{EBool, EFloat, EObject, EString, make_simple_validator}
+import cadenza.{EBool, EFloat, EObject, EString, make_simple_validator}
 import gleam/dict
 import gleam/dynamic/decode
 import gleam/json

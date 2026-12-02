@@ -1,5 +1,5 @@
+import cadenza
 import cadenza/providers.{Message, Tool, ToolRole}
-import cadenza/validator
 import gleam/dict
 import gleam/json
 import gleam/option.{None, Some}
@@ -23,8 +23,8 @@ pub fn encode_watsonx_tool_test() {
       name: "get_billing_details",
       description: "Lookup Stripe invoice",
       parameters: schema,
-      validator: validator.make_simple_validator(
-        dict.from_list([#("invoice_id", validator.EString)]),
+      validator: cadenza.make_simple_validator(
+        dict.from_list([#("invoice_id", cadenza.EString)]),
       ),
     )
 

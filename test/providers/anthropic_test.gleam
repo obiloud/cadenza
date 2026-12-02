@@ -1,5 +1,5 @@
+import cadenza
 import cadenza/providers.{JsonSchema, Message, Tool, ToolRole}
-import cadenza/validator
 import gleam/dict
 
 import gleam/json
@@ -45,8 +45,8 @@ pub fn encode_anthropic_tool_test() {
       name: "fetch_salesforce_contract",
       description: "Retrieves the billing tier.",
       parameters: schema,
-      validator: validator.make_simple_validator(
-        dict.from_list([#("customer_id", validator.EString)]),
+      validator: cadenza.make_simple_validator(
+        dict.from_list([#("customer_id", cadenza.EString)]),
       ),
     )
 
@@ -104,8 +104,8 @@ pub fn decode_mixed_content_test() {
           ]),
         ),
       ]),
-      validator: validator.make_simple_validator(
-        dict.from_list([#("invoice_id", validator.EString)]),
+      validator: cadenza.make_simple_validator(
+        dict.from_list([#("invoice_id", cadenza.EString)]),
       ),
     )
 

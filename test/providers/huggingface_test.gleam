@@ -1,5 +1,4 @@
-import cadenza/internal/providers/huggingface
-import cadenza/types.{PBool, PFloat}
+import cadenza/providers.{PBool, PFloat}
 import gleam/dict
 import gleam/json
 import gleam/option.{None}
@@ -14,7 +13,7 @@ pub fn encode_hf_with_options_test() {
     ])
 
   let body =
-    huggingface.hf_encode_body(
+    providers.hf_encode_body(
       "meta-llama/Llama-3.3-70B-Instruct",
       [],
       params,

@@ -1,14 +1,14 @@
 import cadenza
 import cadenza/factory
-import cadenza/internal/shared/env
-import cadenza/types.{System, User}
+import cadenza/http
+import cadenza/providers.{System, User}
 import gleam/int
 import gleam/io
 
 pub fn main() {
   // 1. Securely load keys from the environment
-  let openai_key = env.get("OPENAI_API_KEY")
-  let anthropic_key = env.get("ANTHROPIC_API_KEY")
+  let openai_key = http.get_env("OPENAI_API_KEY")
+  let anthropic_key = http.get_env("ANTHROPIC_API_KEY")
 
   // 2. Initialize our specialized models from the factory
   let classifier = factory.create_classifier(openai_key)

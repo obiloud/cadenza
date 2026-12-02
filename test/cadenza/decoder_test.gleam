@@ -1,5 +1,5 @@
-import cadenza/internal/decode
-import cadenza/types.{OpenAI}
+import cadenza/http
+import cadenza/providers.{OpenAI}
 import gleam/dict
 import gleam/option.{None}
 import gleeunit/should
@@ -12,7 +12,7 @@ pub fn openai_response_decoding_test() {
   }"
 
   let model = OpenAI("gpt-4o", None, dict.new(), [], None)
-  let result = decode.response(model, mock_json)
+  let result = http.response(model, mock_json)
 
   let assert Ok(chat_data) = result
   chat_data.message.content |> should.equal("Gleam is great!")
@@ -21,7 +21,7 @@ pub fn openai_response_decoding_test() {
 
 pub fn malformed_json_test() {
   let model = OpenAI("gpt-4o", None, dict.new(), [], None)
-  let result = decode.response(model, "{ \"invalid\": \"json\" }")
+  let result = http.response(model, "{ \"invalid\": \"json\" }")
 
   result |> should.be_error()
 }

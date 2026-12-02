@@ -1,11 +1,11 @@
 import cadenza
-import cadenza/internal/shared/env
-import cadenza/types.{type ChatModel, System, User}
+import cadenza/http
+import cadenza/providers.{type ChatModel, System, User}
 import gleam/io
 import gleam/string
 
 pub fn main() {
-  let api_key = env.get("GEMINI_API_KEY")
+  let api_key = http.get_env("GEMINI_API_KEY")
   let auditor = cadenza.gemini("gemini-1.5-flash", api_key)
   let lead = cadenza.gemini("gemini-1.5-pro", api_key)
 

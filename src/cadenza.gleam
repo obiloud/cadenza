@@ -1,9 +1,8 @@
-import cadenza/internal/decode
-import cadenza/internal/http
-import cadenza/types.{
-  type ChatModel, type ChatResponse, type Message, type ResponseFormat,
-  Anthropic, Assistant, Gemini, HuggingFace, Message, Ollama, OpenAI, System,
-  User, WatsonX,
+import cadenza/http
+import cadenza/providers.{
+  type ChatModel, type ChatResponse, type Message, type ParamValue,
+  type ResponseFormat, type Role, type Tool, Anthropic, Assistant, Gemini,
+  HuggingFace, Message, Ollama, OpenAI, System, User, WatsonX,
 }
 import gleam/dict
 import gleam/option.{None, Some}
@@ -17,7 +16,7 @@ pub const system = System
 
 pub const assistant = Assistant
 
-pub fn message(role: types.Role, content: String) -> Message {
+pub fn message(role: Role, content: String) -> Message {
   Message(role, content, tool_call_id: None, tool_calls: None)
 }
 
@@ -64,15 +63,11 @@ pub fn complete(
   messages: List(Message),
 ) -> Result(ChatResponse, String) {
   use raw_json <- result.try(http.call(model, messages))
-  decode.response(model, raw_json)
+  http.response(model, raw_json)
 }
 
 /// A helper to add or override parameters on an existing model.
-pub fn with_param(
-  model: ChatModel,
-  key: String,
-  value: types.ParamValue,
-) -> ChatModel {
+pub fn with_param(model: ChatModel, key: String, value: ParamValue) -> ChatModel {
   case model {
     OpenAI(m, k, p, t, f) -> OpenAI(m, k, dict.insert(p, key, value), t, f)
     Anthropic(m, k, p, t, f) ->
@@ -86,7 +81,7 @@ pub fn with_param(
 }
 
 /// A helper to enforce a response format
-pub fn with_tools(model: ChatModel, tools: List(types.Tool)) -> ChatModel {
+pub fn with_tools(model: ChatModel, tools: List(Tool)) -> ChatModel {
   case model {
     OpenAI(m, k, p, _, f) -> OpenAI(m, k, p, tools, f)
     Anthropic(m, k, p, _, f) -> Anthropic(m, k, p, tools, f)

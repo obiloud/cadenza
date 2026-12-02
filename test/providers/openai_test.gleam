@@ -1,5 +1,4 @@
-import cadenza/internal/shared/encoders
-import cadenza/types.{JsonSchema, Tool}
+import cadenza/providers.{JsonSchema, Tool}
 import cadenza/validator
 import gleam/dict
 import gleam/json
@@ -36,7 +35,7 @@ pub fn encode_fintech_tool_test() {
     )
 
   // Act: Encode using the OpenAI provider logic
-  let encoded = encoders.encode_tool(tool)
+  let encoded = providers.encode_tool(tool)
 
   // Assert: Verify the exact JSON string expected by OpenAI
   let expected_json =
@@ -66,7 +65,7 @@ pub fn encode_strict_response_format_test() {
   let format = JsonSchema("MismatchReport", report_schema)
 
   // Act: Encode the response format
-  let encoded = encoders.encode_response_format(format)
+  let encoded = providers.encode_response_format(format)
 
   // Assert: Verify that "strict": true is injected correctly
   let expected_json =

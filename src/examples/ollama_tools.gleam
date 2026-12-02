@@ -1,5 +1,5 @@
 import cadenza
-import cadenza/types.{type Tool, Message, System, User}
+import cadenza/providers.{type Tool, ChatResponse, Message, System, Tool, User}
 import cadenza/validator
 import gleam/dict
 
@@ -30,7 +30,7 @@ pub fn weather_tool() -> Tool {
       #("required", json.array(["location"], json.string)),
     ])
 
-  types.Tool(
+  Tool(
     name: "get_current_weather",
     description: "Get the current weather forecast for a given location",
     parameters: schema,
@@ -49,7 +49,10 @@ pub fn main() {
 
   // 3. Set up the conversation
   let messages = [
-    cadenza.message(System, "You are a helpful assistant. Use tools if necessary."),
+    cadenza.message(
+      System,
+      "You are a helpful assistant. Use tools if necessary.",
+    ),
     cadenza.message(User, "Do I need an umbrella in Belgrade today?"),
   ]
 
@@ -60,7 +63,7 @@ pub fn main() {
 
   // 5. Pattern match the response to handle the ToolCall
   case result {
-    Ok(types.ChatResponse(
+    Ok(ChatResponse(
       message: Message(tool_calls: option.Some([tool, ..]), ..),
       ..,
     )) -> {

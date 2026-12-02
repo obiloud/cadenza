@@ -1,4 +1,6 @@
-import cadenza/types.{type ChatModel, Anthropic, Ollama, OpenAI, PFloat, PInt}
+import cadenza/providers.{
+  type ChatModel, Anthropic, Ollama, OpenAI, PFloat, PInt,
+}
 import gleam/dict
 import gleam/option.{None, Some}
 

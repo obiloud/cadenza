@@ -1,12 +1,6 @@
-import cadenza/internal/providers/anthropic
-import cadenza/internal/providers/gemini
-import cadenza/internal/providers/huggingface
-import cadenza/internal/providers/ollama
-import cadenza/internal/providers/openai
-import cadenza/internal/providers/watsonx
-import cadenza/types.{
-  type ChatModel, type Message, type ResponseFormat, type Tool, Anthropic,
-  Gemini, HuggingFace, Ollama, OpenAI, WatsonX,
+import cadenza/providers.{
+  type ChatModel, type Message, type ParamValue, type ResponseFormat, type Tool,
+  Anthropic, Gemini, HuggingFace, Ollama, OpenAI, WatsonX,
 }
 import gleam/dict.{type Dict}
 import gleam/json
@@ -16,22 +10,22 @@ import gleam/option
 pub fn encode_payload(model: ChatModel, messages: List(Message)) -> String {
   let json_obj = case model {
     Anthropic(name, _, params, tools, format) ->
-      anthropic.anthropic_encode_body(name, messages, params, tools, format)
+      providers.anthropic_encode_body(name, messages, params, tools, format)
 
     Gemini(name, _, params, tools, format) ->
-      gemini.gemini_encode_body(name, messages, params, tools, format)
+      providers.gemini_encode_body(name, messages, params, tools, format)
 
     HuggingFace(name, _, params, tools, format) ->
-      huggingface.hf_encode_body(name, messages, params, tools, format)
+      providers.hf_encode_body(name, messages, params, tools, format)
 
     Ollama(name, _, params, tools, format) ->
-      ollama.ollama_encode_body(name, messages, params, tools, format)
+      providers.ollama_encode_body(name, messages, params, tools, format)
 
     OpenAI(name, _, params, tools, format) ->
-      openai.openai_encode_body(name, messages, params, tools, format)
+      providers.openai_encode_body(name, messages, params, tools, format)
 
     WatsonX(name, _, params, tools, format) -> {
-      watsonx.watsonx_encode_body(name, messages, params, tools, format)
+      providers.watsonx_encode_body(name, messages, params, tools, format)
     }
   }
 
@@ -51,7 +45,7 @@ pub fn get_model_name(model: ChatModel) -> String {
   }
 }
 
-pub fn get_params(model: ChatModel) -> Dict(String, types.ParamValue) {
+pub fn get_params(model: ChatModel) -> Dict(String, ParamValue) {
   case model {
     OpenAI(_, _, p, _, _)
     | Anthropic(_, _, p, _, _)

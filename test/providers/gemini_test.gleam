@@ -1,5 +1,4 @@
-import cadenza/internal/providers/gemini
-import cadenza/types.{JsonSchema}
+import cadenza/providers.{JsonSchema}
 import gleam/json
 import gleam/list
 import gleeunit/should
@@ -17,7 +16,7 @@ pub fn encode_gemini_structured_output_test() {
     ])
 
   let format = JsonSchema("FraudReport", report_schema)
-  let encoded_fields = gemini.gemini_encode_response_format(format)
+  let encoded_fields = providers.gemini_encode_response_format(format)
 
   // Verify Gemini-specific field names
   let assert Ok(mime) = list.key_find(encoded_fields, "response_mime_type")

@@ -1,5 +1,7 @@
 import cadenza
-import cadenza/types.{type Tool, Message, System, ToolRole, User}
+import cadenza/providers.{
+  type ChatModel, type Tool, Message, System, Tool, ToolRole, User,
+}
 import gleam/dynamic
 import gleam/dynamic/decode
 import gleam/json
@@ -11,7 +13,7 @@ import gleam/string
 
 /// Defines the Tavily search tool for fetching real-time financial regulations.
 pub fn tavily_search_tool() -> Tool {
-  types.Tool(
+  Tool(
     name: "tavily_search",
     description: "Search the web for tax treaties, VAT rates, and FinTech regulations.",
     parameters: json.object([
@@ -62,7 +64,7 @@ pub type AuditResult {
 /// It uses a 'Reasoning' step, a 'Search' step, and a 'Reflexion' step.
 pub fn run_audit(
   invoice_data: String,
-  model: types.ChatModel,
+  model: ChatModel,
   search_call: fn(String) -> String,
 ) -> AuditResult {
   let system_prompt =

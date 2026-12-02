@@ -1,5 +1,5 @@
-import cadenza/internal/body
-import cadenza/types.{Message, OpenAI, PFloat, PInt, User}
+import cadenza/http
+import cadenza/providers.{Message, OpenAI, PFloat, PInt, User}
 import gleam/dict
 import gleam/option.{None, Some}
 import gleam/string
@@ -14,7 +14,7 @@ pub fn openai_body_encoding_test() {
   let model = OpenAI("gpt-4o", Some("key"), params, [], None)
   let messages = [Message(User, "Hello", None, None)]
 
-  let json_output = body.encode(model, messages)
+  let json_output = http.encode(model, messages)
 
   // Verify key fields exist in the resulting string
   string.contains(does: json_output, contain: "\"model\":\"gpt-4o\"")

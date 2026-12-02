@@ -1,5 +1,4 @@
-import cadenza/internal/providers/watsonx
-import cadenza/types.{Message, Tool, ToolRole}
+import cadenza/providers.{Message, Tool, ToolRole}
 import cadenza/validator
 import gleam/dict
 import gleam/json
@@ -29,7 +28,7 @@ pub fn encode_watsonx_tool_test() {
       ),
     )
 
-  let encoded = watsonx.watsonx_encode_tool(tool)
+  let encoded = providers.watsonx_encode_tool(tool)
   let expected =
     "{\"type\":\"function\",\"function\":{\"name\":\"get_billing_details\",\"description\":\"Lookup Stripe invoice\",\"parameters\":{\"type\":\"object\",\"properties\":{\"invoice_id\":{\"type\":\"string\"}}}}}"
 
@@ -48,7 +47,7 @@ pub fn encode_tool_result_test() {
     )
 
   // Act: Encode for WatsonX
-  let encoded = watsonx.watsonx_encode_message(result_msg, [])
+  let encoded = providers.watsonx_encode_message(result_msg, [])
   let output = json.to_string(encoded)
 
   // Assert: Verify role and ID link

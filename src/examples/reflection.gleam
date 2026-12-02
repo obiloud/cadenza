@@ -1,24 +1,24 @@
 import cadenza
-import cadenza/internal/shared/env
-import cadenza/types.{PFloat, PInt, System, User}
+import cadenza/http
+import cadenza/providers.{PBool, PFloat, PInt, System, User}
 import gleam/io
 
 pub fn main() {
   // Securely load keys from the environment
-  let hf_token = env.get("HF_TOKEN")
+  let hf_token = http.get_env("HF_TOKEN")
 
   // The Worker: Fast, efficient data processing
   let auditor =
     cadenza.huggingface("deepseek-ai/DeepSeek-V3.2-Exp", hf_token)
     |> cadenza.with_param("temperature", PFloat(0.3))
-    |> cadenza.with_param("wait_for_model", types.PBool(True))
+    |> cadenza.with_param("wait_for_model", PBool(True))
 
   // The Critic: High-reasoning "Integrity Guard"
   let critic =
     cadenza.huggingface("Qwen/Qwen3-Next-80B-A3B-Thinking", hf_token)
     |> cadenza.with_param("temperature", PFloat(0.0))
     |> cadenza.with_param("max_tokens", PInt(4096))
-    |> cadenza.with_param("wait_for_model", types.PBool(True))
+    |> cadenza.with_param("wait_for_model", PBool(True))
 
   let report_request =
     "Reconcile Stripe Invoice #882 ($500) against Postgres Usage (450 mins at $1/min)."

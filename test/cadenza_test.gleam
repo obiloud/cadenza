@@ -1,5 +1,5 @@
 import cadenza
-import cadenza/types.{User}
+import cadenza/providers.{User}
 import gleam/io
 import gleam/option.{None}
 import gleeunit
